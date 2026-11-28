@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // The IDs match teslausb's; the name and strings are Squirrel's. A gadget
@@ -270,6 +271,23 @@ func (g *Gadget) Reopen() error {
 func (g *Gadget) Bind() error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.bind()
+}
+
+// Reconnect unbinds and binds again after pause, as pulling the cable
+// would, but without the board losing power. A gadget that is not bound
+// is left alone: someone else took the drive away on purpose.
+func (g *Gadget) Reconnect(pause time.Duration) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	p := filepath.Join(g.root(), "UDC")
+	if read(p) == "" {
+		return nil
+	}
+	if err := write(p, ""); err != nil {
+		return err
+	}
+	time.Sleep(pause)
 	return g.bind()
 }
 

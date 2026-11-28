@@ -112,3 +112,31 @@ func TestLegacyGadget(t *testing.T) {
 		t.Error("new gadget missing")
 	}
 }
+
+func TestReconnect(t *testing.T) {
+	dir := t.TempDir()
+	cfs := filepath.Join(dir, "configfs")
+	udc := filepath.Join(dir, "udc")
+	os.MkdirAll(filepath.Join(cfs, "usb_gadget"), 0o755)
+	os.MkdirAll(filepath.Join(udc, "fe980000.usb"), 0o755)
+	cam := filepath.Join(dir, "cam_disk.bin")
+	os.WriteFile(cam, nil, 0o644)
+	g := &Gadget{ConfigFS: cfs, SysUDC: udc, MaxPower: 200, Luns: []Lun{{Name: "cam", Image: cam}}}
+	if err := g.Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Reconnect(0); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(filepath.Join(g.root(), "UDC")); got != "fe980000.usb" {
+		t.Errorf("after reconnecting UDC = %q", got)
+	}
+	// Taken away on purpose (repair, computer mode): stays away.
+	g.Unbind()
+	if err := g.Reconnect(0); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(filepath.Join(g.root(), "UDC")); got != "" {
+		t.Errorf("an unbound gadget was bound again: UDC = %q", got)
+	}
+}

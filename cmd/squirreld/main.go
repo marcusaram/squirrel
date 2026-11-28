@@ -108,6 +108,7 @@ type daemon struct {
 	activityMu sync.Mutex
 	act        sysinfo.Activity
 	computer   computer
+	usbLog     *usbLog
 }
 
 func run(args []string) error {
@@ -176,6 +177,8 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	d.usbLog = &usbLog{path: filepath.Join(cfg.StateDir, "usb.log"), maxSize: 256 << 10}
+	d.usbLog.add(time.Now(), "start %s, up %.0fs, state %s", version, sysinfo.Read().Uptime, orUnbound(d.gadget.Status().State))
 	uploaded, err := state.Open(cfg.StateDir + "/uploaded")
 	if err != nil {
 		return err
@@ -213,7 +216,7 @@ func run(args []string) error {
 			diag.Journal(new.Diagnostics, journalStore)
 		}
 	})
-	for _, fn := range []func(context.Context){d.pres.Run, d.space.Run, d.nas.Run, d.wifi.Loop, d.watch, report.Run, d.trim,
+	for _, fn := range []func(context.Context){d.pres.Run, d.space.Run, d.nas.Run, d.wifi.Loop, d.watch, d.watchUSB, report.Run, d.trim,
 		func(ctx context.Context) { clock.Keep(ctx, clockPath) }} {
 		wg.Add(1)
 		go func() {
@@ -306,6 +309,10 @@ func (d *daemon) diagReport(logs *logbuf.Buffer) string {
 	fmt.Fprintf(&b, "\nrfkill:\n%s\n", diag.Command("rfkill", "list"))
 	// Why a known network was not joined (wrong password, not found, ...).
 	fmt.Fprintf(&b, "\nNetworkManager log:\n%s\n", diag.Command("journalctl", "-u", "NetworkManager", "-n", "40", "--no-pager", "-o", "short"))
+	b.WriteString("\nUSB drive log:\n")
+	for _, l := range d.usbLog.tail(30) {
+		fmt.Fprintf(&b, "%s\n", l)
+	}
 	b.WriteString("\nrecent warnings and errors:\n")
 	for _, r := range logs.Records() {
 		if r.Level != "INFO" && r.Level != "DEBUG" {

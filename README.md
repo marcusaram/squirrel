@@ -149,6 +149,8 @@ Put the card in your computer, open Squirrel Maker and choose **Update it** on t
 
 **The car does not see the drive.** Check that the cable goes to the board's data port (see [Connect it to the car](#3-connect-it-to-the-car)) and is a data cable, not a charging-only one. The Status page shows the USB state; "configured" means the car has the drive. After a cold start the car can take a minute to notice a new drive.
 
+**The car loses the drive after it slept, until you pull the cable.** Squirrel notices a drive that hangs halfway while the car connects to it (another USB state than "configured" or "suspended" for 20 seconds) and reconnects it, as pulling the cable would but without the board restarting; if that does not help, it tries again after 1, 5 and then every 15 minutes. Every change of the USB state, each reconnect, each start and low power from the car go into `usb.log` in `/backingfiles/squirreld/` (also in the diagnostics report), which survives pulling the cable. When it happens, open the web interface before pulling the cable: the Status page shows the USB state.
+
 **`squirrel.local` does not open.** Your computer or phone may not support `.local` names on that network; use the board's IP address from your router. In the car, join the board's own wifi.
 
 **The end of a drive seems to be missing.** The car deletes what it recorded while parked as soon as it drives off, and does not record at all for a moment when switching between driving and parked. Squirrel takes each recording within seconds of the car finishing it, and if the car deletes one first, recovers it from the drive (see [How it works](#how-it-works)). The log under **Log** says "rescued a deleted recording" when that happened, or why it could not.

@@ -4,16 +4,16 @@ go 1.27.1
 
 require (
 	github.com/cloudsoda/go-smb2 v0.0.0-20260918041005-0c5d69b69701
-	github.com/ulikunitz/xz v0.5.17
-	github.com/wailsapp/wails/v3 v3.1.0
-	golang.org/x/sys v0.50.0
+	github.com/ulikunitz/xz v0.5.18
+	github.com/wailsapp/wails/v3 v3.2.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
 	github.com/cloudsoda/sddl v0.0.0-20250224235906-926454e91efc // indirect
 	github.com/coder/websocket v1.8.14 // indirect
 	github.com/cpuguy83/go-md2man/v2 v2.0.2 // indirect
-	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/geoffgarside/ber v1.1.0 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
